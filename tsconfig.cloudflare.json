@@ -1,7 +1,7 @@
 {
   // Standalone type-check project for the Cloudflare Workers entry
-  // (workers/app.ts) + its generated runtime types (worker-configuration.d.ts,
-  // gitignored, produced by `wrangler types`). Checked separately from the app
+  // (workers/app.ts) + its generated runtime types (.cloudflare/types,
+  // gitignored, produced by `cf workers types`). Checked separately from the app
   // (`tsc --noEmit -p tsconfig.cloudflare.json` in the `typecheck` script) so
   // the Workers runtime's global `fetch`/`Response`/`ExportedHandler`/`Env`
   // declarations stay out of the DOM-typed app project.
@@ -15,7 +15,7 @@
   "extends": "@iwf-web/tsconfig/react-strict/tsconfig.json",
   "include": [
     "workers/**/*",
-    "worker-configuration.d.ts",
+    ".cloudflare/types",
     ".react-router/types/+server-build.d.ts",
     ".react-router/types/+future.ts"
   ],
