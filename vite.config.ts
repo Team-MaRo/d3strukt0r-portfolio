@@ -68,7 +68,7 @@ export default defineConfig({
     // the test environment, same as reactRouter()).
     ...(isCloudflare && !isVitest
       ? [
-          cloudflare({viteEnvironment: {name: 'ssr'}}),
+          cloudflare(),
         ]
       : []),
     seal({
@@ -128,6 +128,8 @@ export default defineConfig({
         ]
       : []),
   ],
+  // Worker source maps land in the Build Output, which `cf deploy` uploads.
+  ...(isCloudflare ? {environments: {ssr: {build: {sourcemap: true}}}} : {}),
   resolve: {
     tsconfigPaths: true,
     alias: {
