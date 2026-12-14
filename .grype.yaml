@@ -4,33 +4,29 @@
 #
 # Each ignore entry records WHY the vulnerability is not actionable so a future
 # reader can audit the suppression. Remove an entry as soon as the upstream fix
-# lands in our nixpkgs channel (currently `nixos-26.05`).
+# lands in our nixpkgs channel (currently `nixos-26.11`).
 
 ignore:
-  # CVE-2026-119373 / 119374 / 119379 (High) + CVE-2026-119371 / 119372 /
-  # 119375 / 119376 / 119377 / 119378 / 119591 (Medium/Low) — sqlite 3.53.3
-  # issues, all fixed in sqlite 3.54.0. Reported by Grype because nixos-26.05
-  # has not yet backported the 3.54.0 release; the runtime closure still ships
-  # 3.53.3.
+  # CVE-2026-84786 / 88823 / 95691 / 95692 / 107493 / 107494 / 107496 /
+  # 121482 / 124709 (High) — openssl 3.5.9 issues, all fixed in openssl
+  # 3.5.10. Reported by Grype because nixos-26.11 has not yet picked up the
+  # 3.5.10 release (NixOS/nixpkgs#596132, backport to staging-26.11 pending);
+  # the runtime closure still ships 3.5.9.
   #
   # Why ignored:
-  #   - The application does not import `node:sqlite`, never opens a database,
-  #     and parses no untrusted SQL — none of the affected code paths are
-  #     reachable at runtime.
-  #   - sqlite is in the closure only because `nodejs-slim` retains a reference
-  #     to `sqlite-*-dev` (pkgconfig + headers). Node's built-in `node:sqlite`
-  #     statically links sqlite into the `node` binary, so the standalone
-  #     sqlite shared library is never loaded at runtime.
+  #   - Not unreachable: node and curl load this openssl at runtime. The
+  #     suppression only bridges the channel lag, since patching openssl in
+  #     the image would rebuild nodejs from source on every architecture.
+  #   - The fix arrives through the weekly Dependabot nix flake update.
   #
-  # Remove these entries when nixos-26.05 backports sqlite 3.54.0+. Check via:
-  #   nix eval --raw github:NixOS/nixpkgs/nixos-26.05#sqlite.version
-  - vulnerability: CVE-2026-119373
-  - vulnerability: CVE-2026-119374
-  - vulnerability: CVE-2026-119379
-  - vulnerability: CVE-2026-119371
-  - vulnerability: CVE-2026-119372
-  - vulnerability: CVE-2026-119375
-  - vulnerability: CVE-2026-119376
-  - vulnerability: CVE-2026-119377
-  - vulnerability: CVE-2026-119378
-  - vulnerability: CVE-2026-119591
+  # Remove these entries when nixos-26.11 ships openssl 3.5.10+. Check via:
+  #   nix eval --raw github:NixOS/nixpkgs/nixos-26.11#openssl.version
+  - vulnerability: CVE-2026-84786
+  - vulnerability: CVE-2026-88823
+  - vulnerability: CVE-2026-95691
+  - vulnerability: CVE-2026-95692
+  - vulnerability: CVE-2026-107493
+  - vulnerability: CVE-2026-107494
+  - vulnerability: CVE-2026-107496
+  - vulnerability: CVE-2026-121482
+  - vulnerability: CVE-2026-124709
