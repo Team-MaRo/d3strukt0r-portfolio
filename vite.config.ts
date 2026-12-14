@@ -5,17 +5,17 @@ import {reactRouter} from '@react-router/dev/vite';
 import tailwindcss from '@tailwindcss/vite';
 import svgr from 'vite-plugin-svgr';
 import {defineConfig} from 'vitest/config';
-import {postPath} from './app/lib/site-url';
-import {atom} from './app/vite/plugins/atom';
-import {copyrightFromLicense} from './app/vite/plugins/copyright-from-license';
-import {faviconRasters} from './app/vite/plugins/favicon-rasters';
-import {mdFrontmatter} from './app/vite/plugins/md-frontmatter';
-import {loadPosts} from './app/vite/plugins/posts';
-import {robots} from './app/vite/plugins/robots';
-import {seal} from './app/vite/plugins/seal';
-import {sitemap} from './app/vite/plugins/sitemap';
-import {webManifest} from './app/vite/plugins/web-manifest';
-import {yaml} from './app/vite/plugins/yaml';
+import {postPath} from './app/lib/site-url.ts';
+import {atom} from './app/vite/plugins/atom.ts';
+import {copyrightFromLicense} from './app/vite/plugins/copyright-from-license.ts';
+import {faviconRasters} from './app/vite/plugins/favicon-rasters.ts';
+import {mdFrontmatter} from './app/vite/plugins/md-frontmatter.ts';
+import {loadPosts} from './app/vite/plugins/posts.ts';
+import {robots} from './app/vite/plugins/robots.ts';
+import {seal} from './app/vite/plugins/seal.ts';
+import {sitemap} from './app/vite/plugins/sitemap.ts';
+import {webManifest} from './app/vite/plugins/web-manifest.ts';
+import {yaml} from './app/vite/plugins/yaml.ts';
 
 const WEB_MANIFEST_ICONS = [
   {size: 192, out: 'web-app-manifest-192x192.png', purpose: 'maskable'},
