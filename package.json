@@ -48,7 +48,7 @@
   },
   "devDependencies": {
     "@antfu/ni": "^30.6.0",
-    "@cloudflare/vite-plugin": "^1.72.1",
+    "@cloudflare/vite-plugin": "^2.0.3",
     "@iwf-web/eslint-coding-standard": "^1.1.1",
     "@iwf-web/tsconfig": "^1.1.1",
     "@react-router/dev": "^8.5.4",
