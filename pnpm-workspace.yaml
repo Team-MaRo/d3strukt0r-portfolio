@@ -25,3 +25,6 @@ overrides:
   # GHSA ReDoS (minimatch >= 7.0.0 < 11.0.1), patched only in 11.0.1+; pulled
   # transitively at 10.2.6 via eslint. Scoped so unaffected majors stay put.
   minimatch@>=7 <11.0.1: '>=11.0.1'
+  # GHSA command/argument injection on Windows (cross-spawn >= 7.0.0 < 7.1.1);
+  # pulled transitively via eslint. Force the patched release.
+  cross-spawn@>=7 <7.1.1: '^7.1.1'
