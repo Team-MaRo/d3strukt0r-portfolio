@@ -30,3 +30,22 @@ ignore:
   - vulnerability: CVE-2026-107496
   - vulnerability: CVE-2026-121482
   - vulnerability: CVE-2026-124709
+
+  # CVE-2026-143941 / 143942 / 143943 / 143948 (High) — nodejs 24.22.3 issues,
+  # all fixed in 24.24.0. Reported by Grype because nixos-26.11 has not yet
+  # picked up the 24.24.0 release (NixOS/nixpkgs#599758, merged into
+  # staging-26.11); the runtime closure still ships 24.22.3.
+  #
+  # Why ignored:
+  #   - The app does not use the affected APIs: it serves plain HTTP through
+  #     react-router-serve, without HTTP/2 file responses (143941), client
+  #     certificates (143942), TLS to IPv6 literals (143943) or parsing of
+  #     public keys supplied by users (143948).
+  #   - The fix arrives through the weekly Dependabot nix flake update.
+  #
+  # Remove these entries when nixos-26.11 ships nodejs 24.24.0+. Check via:
+  #   nix eval --raw github:NixOS/nixpkgs/nixos-26.11#nodejs_24.version
+  - vulnerability: CVE-2026-143941
+  - vulnerability: CVE-2026-143942
+  - vulnerability: CVE-2026-143943
+  - vulnerability: CVE-2026-143948
