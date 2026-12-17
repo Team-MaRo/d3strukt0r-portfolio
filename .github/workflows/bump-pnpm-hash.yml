@@ -1,11 +1,5 @@
 name: Bump pnpmDeps.hash
 
-# Fires after a lockfile change lands on a deploy branch (typically via a
-# Dependabot merge). Runs the shared bump script, pushes the resulting
-# flake.nix fix-up as a follow-up commit. Single trusted-context workflow —
-# replaces the older compute/apply pair that triggered CodeQL's untrusted-
-# checkout rule.
-
 on:
   push:
     branches: [master, develop]
@@ -13,81 +7,10 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
-
-concurrency:
-  group: bump-pnpm-hash-${{ github.ref }}
-  cancel-in-progress: false
+  contents: write
 
 jobs:
   bump:
-    # Skip pushes the workflow itself created, otherwise we'd loop.
-    if: github.actor != 'github-actions[bot]'
-    runs-on: ubuntu-24.04
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-        with:
-          # PAT/App token so the resulting push fires downstream workflows.
-          token: ${{ secrets.GH_PAT }}
-
-      - name: Install Nix
-        uses: cachix/install-nix-action@v32
-        with:
-          extra_nix_config: |
-            experimental-features = nix-command flakes
-            accept-flake-config = true
-
-      - name: Cache Nix store
-        uses: nix-community/cache-nix-action@v7
-        with:
-          primary-key: nix-${{ runner.os }}-bump-${{ hashFiles('**/flake.lock', '**/flake.nix') }}
-          restore-prefixes-first-match: nix-${{ runner.os }}-bump-
-          gc-max-store-size-linux: 5G
-          purge: true
-          purge-prefixes: nix-${{ runner.os }}-bump-
-          purge-created: 0
-          purge-last-accessed: P7D
-          purge-primary-key: never
-
-      - name: Run bump script
-        env:
-          # Placeholder so `builtins.getEnv "SEAL_DATA_KEY"` resolves cleanly
-          # during the FOD-mismatch probe; not consumed by the FOD itself.
-          SEAL_DATA_KEY: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
-          DOCKER_LABELS_JSON: ''
-        run: ./.github/scripts/bump-pnpm-hash.sh
-
-      - name: Configure git
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
-      - name: Commit + push if changed
-        run: |
-          set -euo pipefail
-          if git diff --quiet flake.nix; then
-            echo "flake.nix unchanged; nothing to commit."
-            exit 0
-          fi
-          git add flake.nix
-          git commit -m "chore: bump pnpmDeps.hash"
-
-          # Back-to-back Dependabot merges move the branch while the Nix probe
-          # runs, so a plain push gets rejected and the hash stays stale.
-          # Rebase onto the new tip and retry. A rebase conflict means another
-          # bump commit already touched the hash line — that run wins.
-          branch="${GITHUB_REF#refs/heads/}"
-          for attempt in 1 2 3; do
-            if git push origin "HEAD:$branch"; then
-              exit 0
-            fi
-            echo "Push rejected (attempt $attempt); rebasing onto origin/$branch."
-            if ! git pull --rebase origin "$branch"; then
-              git rebase --abort
-              echo "::notice::flake.nix changed upstream; leaving the hash to that commit's bump run."
-              exit 0
-            fi
-          done
-          echo "::error::Could not push the pnpmDeps.hash bump after 3 attempts."
-          exit 1
+    uses: Team-MaRo/.github/.github/workflows/bump-pnpm-hash.yml@master
+    secrets:
+      GH_PAT: ${{ secrets.GH_PAT }}
