@@ -16,6 +16,11 @@ permissions:
 # block. A trailing gate step re-derives the job's pass/fail from the
 # per-step `outcome`s — no markdown table, just the actual scan output.
 
+# A new push to a pull request cancels its outdated run; every push to a branch runs on its own.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   checks:
     name: Lint, typecheck, test, build
