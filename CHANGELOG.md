@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.6](https://github.com/Team-MaRo/d3strukt0r-portfolio/compare/1.1.5...1.1.6) (2026-12-23)
+
+
+### 🐛 Bug Fixes
+
+* build nix image with pnpm 11 and patch vulnerable deps ([39288b3](https://github.com/Team-MaRo/d3strukt0r-portfolio/commit/39288b345b8881379708478e112211f2e188b6b0))
+* **deps:** update undici, browserslist and baseline-browser-mapping ([8894b82](https://github.com/Team-MaRo/d3strukt0r-portfolio/commit/8894b8284457154402e5a832aea0828899bd6550))
+* drop removed rtmpSupport from curl override ([83bbc0d](https://github.com/Team-MaRo/d3strukt0r-portfolio/commit/83bbc0d2e0245ba790085d2ea8cd10fd70b043b0))
+* emit SPA 404.html via buildEnd hook; fix stale eslint-disable rule names ([34e20cb](https://github.com/Team-MaRo/d3strukt0r-portfolio/commit/34e20cbc8c804098624fa3d6ca7b5a2ab6f9491a))
+* patch vulnerable cross-spawn ([db2455b](https://github.com/Team-MaRo/d3strukt0r-portfolio/commit/db2455b80d57f250c74b4d7c27ae311c1968e3bb))
+* update katex and minimatch to patched versions ([e088153](https://github.com/Team-MaRo/d3strukt0r-portfolio/commit/e0881532bc951204a0d50b64363623eaf85b382c))
+* upgrade pnpm deps fetcher to version 5 ([2f7cb86](https://github.com/Team-MaRo/d3strukt0r-portfolio/commit/2f7cb86d7f939fc6efd210b6776c6ec163127a82))
+
 ## [1.1.5](https://github.com/Team-MaRo/d3strukt0r-portfolio/compare/1.1.4...1.1.5) (2026-06-24)
 
 
