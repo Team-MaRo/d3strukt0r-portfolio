@@ -7,11 +7,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1782221108,
-        "narHash": "sha256-xD3bRbIbLKg2qf7JbVwVpy6s0y8oBNlCBivsbjfui6Q=",
+        "lastModified": 1797580218,
+        "narHash": "sha256-tyZZy6b58HACWB9h5Q++nL4zu5Y4bp/5MedWENDGqJM=",
         "owner": "Team-MaRo",
         "repo": "nix-utils",
-        "rev": "1a2344bb602513a9b76833006aae3ee2733fa414",
+        "rev": "c08260b8aafaab68257e9fdcd816921a4b5dbca3",
         "type": "github"
       },
       "original": {
@@ -22,16 +22,16 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1782116945,
-        "narHash": "sha256-G3tw/IXmaH6IQ2upZvhuN9sG8CkuX+BLuJDpE8hz0Ds=",
+        "lastModified": 1797538450,
+        "narHash": "sha256-L+QR2/Mrnz3s/osFfYnHwhWvRuLm4gRwi0CdcWtnN8Y=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "34268251cf5547d39063f2c5ea9a196246f7f3a6",
+        "rev": "d33083e70a19ddc785e800fe616d5458c4651efb",
         "type": "github"
       },
       "original": {
         "owner": "NixOS",
-        "ref": "nixos-26.05",
+        "ref": "nixos-26.11",
         "repo": "nixpkgs",
         "type": "github"
       }

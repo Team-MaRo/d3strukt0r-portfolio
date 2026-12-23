@@ -28,7 +28,7 @@ concurrency:
 jobs:
   sync:
     if: github.actor != 'github-actions[bot]'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -43,7 +43,7 @@ jobs:
         uses: pnpm/action-setup@v6
 
       - name: Setup Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version-file: '.nvmrc'
           cache: 'pnpm'
@@ -89,23 +89,3 @@ jobs:
           else
             git push origin HEAD:develop
           fi
-
-      # GitHub auto-disables scheduled workflows after 60 days of repo
-      # inactivity. If develop's tip is older than KEEPALIVE_THRESHOLD_DAYS,
-      # push an empty commit so this workflow stays armed even when the
-      # LinkedIn API returns no diffs for a long stretch.
-      - name: Keepalive (prevent workflow auto-disable)
-        env:
-          KEEPALIVE_THRESHOLD_DAYS: '50'
-          KEEPALIVE_MESSAGE: 'chore: keepalive'
-        run: |
-          set -euo pipefail
-          LAST_COMMIT_EPOCH=$(git log -1 --pretty=%ct)
-          AGE_DAYS=$(( ( $(date +%s) - LAST_COMMIT_EPOCH ) / 86400 ))
-          if (( AGE_DAYS < KEEPALIVE_THRESHOLD_DAYS )); then
-            echo "last commit ${AGE_DAYS}d ago (< ${KEEPALIVE_THRESHOLD_DAYS}d threshold) — no keepalive needed"
-            exit 0
-          fi
-          echo "last commit ${AGE_DAYS}d ago — pushing keepalive commit"
-          git commit --allow-empty -m "$KEEPALIVE_MESSAGE"
-          git push origin HEAD:develop

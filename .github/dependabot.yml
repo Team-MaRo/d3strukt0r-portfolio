@@ -1,8 +1,4 @@
-# To get started with Dependabot version updates, you'll need to specify which
-# package ecosystems to update and where the package manifests are located.
-# Please see the documentation for all configuration options:
-# https://docs.github.com/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
-
+# https://docs.github.com/code-security/reference/supply-chain-security/dependabot-options-reference
 # Note: unique combination of 'package-ecosystem', 'directory', and 'target-branch'
 
 version: 2
@@ -12,6 +8,9 @@ updates:
     target-branch: develop
     labels:
       - "dependabot :robot:"
+    commit-message:
+      prefix: ci
+      include: scope
     schedule:
       interval: weekly
       day: monday
@@ -27,6 +26,9 @@ updates:
     target-branch: develop
     labels:
       - "dependabot :robot:"
+    commit-message:
+      prefix: build
+      include: scope
     schedule:
       interval: weekly
       day: monday
@@ -42,13 +44,16 @@ updates:
     target-branch: develop
     labels:
       - "dependabot :robot:"
+    commit-message:
+      prefix: fix # devDependencies too: the build tools shape the result.
+      include: scope
     schedule:
       interval: weekly
       day: monday
       time: '09:30'
       timezone: Europe/Zurich
     cooldown:
-      default-days: 1 # Match pnpm 11 default minimumReleaseAge (1440 min = 1 day)
+      default-days: 1 # Match pnpm's default minimumReleaseAge (1440 min = 1 day)
     ignore:
       # Node version is pinned by hand (.nvmrc / engines.node / flake) — Dependabot
       # must not bump @types/node out from under the chosen Node major.
@@ -74,6 +79,9 @@ updates:
     target-branch: develop
     labels:
       - "dependabot :robot:"
+    commit-message:
+      prefix: fix
+      include: scope
     schedule:
       interval: weekly
       day: monday

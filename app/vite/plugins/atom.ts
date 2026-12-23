@@ -1,6 +1,6 @@
 import type {Plugin} from 'vite';
 import {Feed} from 'feed';
-import {postPath} from '../../lib/site-url';
+import {postPath} from '../../lib/site-url.ts';
 
 export interface FeedPost {
   title: string;

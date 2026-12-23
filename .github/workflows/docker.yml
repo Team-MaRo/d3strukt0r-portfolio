@@ -31,10 +31,11 @@ permissions:
 jobs:
   setup:
     name: Resolve active architectures
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.gen.outputs.matrix }}
       arch_list: ${{ steps.gen.outputs.arch_list }}
+      skip: ${{ steps.lock.outputs.skip }}
     steps:
       - name: Build matrix from input
         id: gen
@@ -44,9 +45,9 @@ jobs:
           set -euo pipefail
           META=$(cat <<'EOF'
           {
-            "amd64":   {"runner": "ubuntu-24.04",     "timeout": 60,  "nix_system": "x86_64-linux",  "emulate": false},
-            "arm64":   {"runner": "ubuntu-24.04-arm", "timeout": 60,  "nix_system": "aarch64-linux", "emulate": false},
-            "riscv64": {"runner": "ubuntu-24.04",     "timeout": 240, "nix_system": "riscv64-linux", "emulate": true}
+            "amd64":   {"runner": "ubuntu-latest",     "timeout": 60,  "nix_system": "x86_64-linux",  "emulate": false},
+            "arm64":   {"runner": "ubuntu-26.04-arm", "timeout": 60,  "nix_system": "aarch64-linux", "emulate": false},
+            "riscv64": {"runner": "ubuntu-latest",     "timeout": 240, "nix_system": "riscv64-linux", "emulate": true}
           }
           EOF
           )
@@ -64,9 +65,25 @@ jobs:
           echo "matrix=$MATRIX"      | tee -a "$GITHUB_OUTPUT"
           echo "arch_list=$ARCH_LIST" | tee -a "$GITHUB_OUTPUT"
 
+      # paths-ignore skips only lockfile-only pushes. A push with the lockfile and other files (a Dependabot
+      # merge with a fix on top) would build with the stale pnpmDeps.hash; the bump commit builds instead.
+      - name: Skip a lockfile change before its hash bump
+        id: lock
+        if: github.event_name == 'push' && github.ref_type == 'branch' && github.event.before != '0000000000000000000000000000000000000000'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RANGE: ${{ github.event.before }}...${{ github.sha }}
+        run: |
+          files=$(gh api "repos/$GITHUB_REPOSITORY/compare/$RANGE" --jq '.files[].filename')
+          if grep -qx pnpm-lock.yaml <<<"$files" && ! grep -qx flake.nix <<<"$files"; then
+            echo "::notice::pnpm-lock.yaml changed without flake.nix, so bump-pnpm-hash.yml's commit builds the image."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
   build:
     name: Build (${{ matrix.arch }})
     needs: setup
+    if: needs.setup.outputs.skip != 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -85,7 +102,7 @@ jobs:
           platforms: ${{ matrix.arch }}
 
       - name: Install Nix
-        uses: cachix/install-nix-action@v31
+        uses: cachix/install-nix-action@v32
         with:
           extra_nix_config: |
             experimental-features = nix-command flakes
@@ -163,7 +180,7 @@ jobs:
   manifest:
     name: Publish multi-arch manifest list
     needs: [setup, build]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     if: github.event_name != 'pull_request'
 
     services:
@@ -209,7 +226,7 @@ jobs:
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Install cosign
-        uses: sigstore/cosign-installer@v4.1.2
+        uses: sigstore/cosign-installer@v4.1.4
 
       - name: Download per-arch artifacts
         uses: actions/download-artifact@v8
@@ -225,7 +242,7 @@ jobs:
           for arch in $ARCH_LIST; do
             archive="artifacts/image-${arch}/image.tar"
             test -f "$archive" || { echo "missing $archive"; exit 1; }
-            skopeo copy --dest-tls-verify=false \
+            skopeo copy --format oci --dest-tls-verify=false \
               docker-archive:"$archive" \
               docker://localhost:5000/staging:${arch}
             d=$(skopeo inspect --tls-verify=false \
@@ -240,6 +257,11 @@ jobs:
       - name: Extract user-facing Docker metadata
         uses: docker/metadata-action@v6
         id: meta
+        env:
+          # `imagetools create` only writes annotations onto the index it creates
+          # (an OCI one, hence `--format oci` when staging above); the default
+          # `manifest:` level makes it refuse them.
+          DOCKER_METADATA_ANNOTATIONS_LEVELS: index
         with:
           images: ${{ vars.IMAGE_NAME }}
           # Tag scheme: every push gets the branch name; semver tags also get
@@ -344,7 +366,7 @@ jobs:
     # early-return guard fired (no tags resolved → no images published →
     # nothing to attest). Mirrors the skip path in the manifest job.
     if: github.event_name != 'pull_request' && needs.manifest.outputs.tags != ''
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:

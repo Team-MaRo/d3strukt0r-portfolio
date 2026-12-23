@@ -4,58 +4,48 @@
 #
 # Each ignore entry records WHY the vulnerability is not actionable so a future
 # reader can audit the suppression. Remove an entry as soon as the upstream fix
-# lands in our nixpkgs channel (currently `nixos-26.05`).
+# lands in our nixpkgs channel (currently `nixos-26.11`).
 
 ignore:
-  # CVE-2026-34182 (Critical) + CVE-2026-45447 / 9076 / 7383 / 34180 / 42764 /
-  # 34183 / 42765 / 45445 / 34181 (High) — openssl 3.6.2 issues, all fixed in
-  # openssl 3.6.3. Reported by Grype because nixos-26.05 has not yet backported
-  # the 3.6.3 release; the runtime closure still ships 3.6.2.
+  # CVE-2026-84786 / 88823 / 95691 / 95692 / 107493 / 107494 / 107496 /
+  # 121482 / 124709 (High) — openssl 3.5.9 issues, all fixed in openssl
+  # 3.5.10. Reported by Grype because nixos-26.11 has not yet picked up the
+  # 3.5.10 release (NixOS/nixpkgs#596132, backport to staging-26.11 pending);
+  # the runtime closure still ships 3.5.9.
   #
   # Why ignored:
-  #   - openssl is in the image for two consumers only:
-  #       1. `curlSlim` (flake.nix `pkgs.curl.override`), which backs the OCI
-  #          HEALTHCHECK CMD `curl -fsS http://localhost:3000/`. That call is
-  #          plain HTTP to a literal localhost URL — no TLS handshake, and no
-  #          attacker influence over arguments, protocol, headers, or response
-  #          body. curlSlim further disables scp, gss, psl, brotli, zstd, ldap,
-  #          rtmp, http3 and websocket support, removing most of the surface
-  #          openssl-adjacent curl CVEs target.
-  #       2. node's TLS stack. The server listens on plain HTTP :3000 (TLS is
-  #          terminated by an upstream proxy in real deployments), so there is
-  #          no attacker-facing TLS *server* surface; node's openssl is only
-  #          exercised for outbound HTTPS the app itself initiates against
-  #          trusted endpoints.
-  #   - The container runs as `nonroot:65532` with :3000 as the only advertised
-  #     ingress.
+  #   - Not unreachable: node and curl load this openssl at runtime. The
+  #     suppression only bridges the channel lag, since patching openssl in
+  #     the image would rebuild nodejs from source on every architecture.
+  #   - The fix arrives through the weekly Dependabot nix flake update.
   #
-  # Remove these entries when nixos-26.05 backports openssl 3.6.3+. Check via:
-  #   nix eval --raw github:NixOS/nixpkgs/nixos-26.05#openssl.version
-  - vulnerability: CVE-2026-34182
-  - vulnerability: CVE-2026-45447
-  - vulnerability: CVE-2026-9076
-  - vulnerability: CVE-2026-7383
-  - vulnerability: CVE-2026-34180
-  - vulnerability: CVE-2026-42764
-  - vulnerability: CVE-2026-34183
-  - vulnerability: CVE-2026-42765
-  - vulnerability: CVE-2026-45445
-  - vulnerability: CVE-2026-34181
+  # Remove these entries when nixos-26.11 ships openssl 3.5.10+. Check via:
+  #   nix eval --raw github:NixOS/nixpkgs/nixos-26.11#openssl.version
+  - vulnerability: CVE-2026-84786
+  - vulnerability: CVE-2026-88823
+  - vulnerability: CVE-2026-95691
+  - vulnerability: CVE-2026-95692
+  - vulnerability: CVE-2026-107493
+  - vulnerability: CVE-2026-107494
+  - vulnerability: CVE-2026-107496
+  - vulnerability: CVE-2026-121482
+  - vulnerability: CVE-2026-124709
 
-  # CVE-2026-11822 / CVE-2026-11824 (High) — sqlite 3.51.2 issues, both fixed
-  # in sqlite 3.53.2. Reported by Grype because nixos-26.05 has not yet
-  # backported the 3.53.2 release; the runtime closure still ships 3.51.2.
+  # CVE-2026-143941 / 143942 / 143943 / 143948 (High) — nodejs 24.22.3 issues,
+  # all fixed in 24.24.0. Reported by Grype because nixos-26.11 has not yet
+  # picked up the 24.24.0 release (NixOS/nixpkgs#599758, merged into
+  # staging-26.11); the runtime closure still ships 24.22.3.
   #
   # Why ignored:
-  #   - The application does not import `node:sqlite`, never opens a database,
-  #     and parses no untrusted SQL — none of the affected code paths are
-  #     reachable at runtime.
-  #   - sqlite is in the closure only because `nodejs-slim` retains a reference
-  #     to `sqlite-*-dev` (pkgconfig + headers). Node's built-in `node:sqlite`
-  #     statically links sqlite into the `node` binary, so the standalone
-  #     sqlite shared library is never loaded at runtime.
+  #   - The app does not use the affected APIs: it serves plain HTTP through
+  #     react-router-serve, without HTTP/2 file responses (143941), client
+  #     certificates (143942), TLS to IPv6 literals (143943) or parsing of
+  #     public keys supplied by users (143948).
+  #   - The fix arrives through the weekly Dependabot nix flake update.
   #
-  # Remove these entries when nixos-26.05 backports sqlite 3.53.2+. Check via:
-  #   nix eval --raw github:NixOS/nixpkgs/nixos-26.05#sqlite.version
-  - vulnerability: CVE-2026-11822
-  - vulnerability: CVE-2026-11824
+  # Remove these entries when nixos-26.11 ships nodejs 24.24.0+. Check via:
+  #   nix eval --raw github:NixOS/nixpkgs/nixos-26.11#nodejs_24.version
+  - vulnerability: CVE-2026-143941
+  - vulnerability: CVE-2026-143942
+  - vulnerability: CVE-2026-143943
+  - vulnerability: CVE-2026-143948

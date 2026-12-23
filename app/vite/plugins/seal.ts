@@ -52,7 +52,7 @@ import {
   KEY_BYTES,
   PBKDF2_ITER,
   SALT_BYTES,
-} from '../../lib/seal-crypto';
+} from '../../lib/seal-crypto.ts';
 
 export const SEAL_OPEN = '\0SEAL:';
 export const SEAL_CLOSE = '\0';

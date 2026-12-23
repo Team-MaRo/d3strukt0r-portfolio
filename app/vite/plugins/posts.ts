@@ -1,7 +1,7 @@
 import {existsSync, readdirSync, readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {marked} from 'marked';
-import {matter} from './frontmatter';
+import {matter} from './frontmatter.ts';
 
 const MD_EXT_RE = /\.md$/;
 const DATE_PREFIX_RE = /^\d{4}-\d{2}-\d{2}-/;

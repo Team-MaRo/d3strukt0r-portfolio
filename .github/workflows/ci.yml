@@ -11,10 +11,15 @@ permissions:
 # Two independent jobs (no `needs:` between them) → they run in parallel
 # and one failing job never cancels the other. Inside each job, scripts
 # use `continue-on-error: true` so later steps run regardless. Each check
-# wraps its command via `.github/scripts/summarize-step.sh`, which streams
+# wraps its command via `summarize-step.sh`, which streams
 # the command's output into `$GITHUB_STEP_SUMMARY` under a `<details>`
 # block. A trailing gate step re-derives the job's pass/fail from the
 # per-step `outcome`s — no markdown table, just the actual scan output.
+
+# A new push to a pull request cancels its outdated run; every push to a branch runs on its own.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   checks:
@@ -24,11 +29,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Add the shared scripts
+        uses: Team-MaRo/.github/actions/scripts@master
+
       - name: Install pnpm
         uses: pnpm/action-setup@v6
 
       - name: Setup Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version-file: '.nvmrc'
           cache: 'pnpm'
@@ -39,22 +47,22 @@ jobs:
       - name: Audit (lockfile vulnerabilities)
         id: audit
         continue-on-error: true
-        run: bash .github/scripts/summarize-step.sh "Audit (lockfile)" pnpm audit --audit-level=moderate
+        run: summarize-step.sh "Audit (lockfile)" pnpm audit --audit-level=moderate
 
       - name: Lint
         id: lint
         continue-on-error: true
-        run: bash .github/scripts/summarize-step.sh "Lint" pnpm run lint
+        run: summarize-step.sh "Lint" pnpm run lint
 
       - name: Typecheck
         id: typecheck
         continue-on-error: true
-        run: bash .github/scripts/summarize-step.sh "Typecheck" pnpm run typecheck
+        run: summarize-step.sh "Typecheck" pnpm run typecheck
 
       - name: Test
         id: test
         continue-on-error: true
-        run: bash .github/scripts/summarize-step.sh "Test" pnpm run test
+        run: summarize-step.sh "Test" pnpm run test
 
       - name: Build (SSR)
         id: build-ssr
@@ -66,7 +74,7 @@ jobs:
           # don't have access to them, and CI != deploy anyway). Any 32-byte
           # base64 string works; this is 32 zero bytes.
           SEAL_DATA_KEY: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
-        run: bash .github/scripts/summarize-step.sh "Build (SSR)" pnpm run build
+        run: summarize-step.sh "Build (SSR)" pnpm run build
 
       - name: Build (static / SPA)
         id: build-spa
@@ -75,7 +83,7 @@ jobs:
           SSR: 'false'
           SEAL_DATA_KEY: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
           REVEAL_PASSWORDS: $3cretP@ssw0rd
-        run: bash .github/scripts/summarize-step.sh "Build (static / SPA)" pnpm run build
+        run: summarize-step.sh "Build (static / SPA)" pnpm run build
 
       # `continue-on-error: true` forces each step's `conclusion` to
       # success regardless of `outcome`. Re-derive the real status here.
@@ -98,8 +106,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Add the shared scripts
+        uses: Team-MaRo/.github/actions/scripts@master
+
       - name: Install Nix
-        uses: cachix/install-nix-action@v31
+        uses: cachix/install-nix-action@v32
         with:
           extra_nix_config: |
             experimental-features = nix-command flakes
@@ -131,7 +142,7 @@ jobs:
         env:
           SEAL_DATA_KEY: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
           DOCKER_LABELS_JSON: ''
-        run: ./.github/scripts/bump-pnpm-hash.sh
+        run: bump-pnpm-hash.sh
 
       # Eval-only deprecation gate: instantiating the image derivation forces
       # every `lib.warn` in the flake (deprecated pnpm hooks, fetcherVersion,
@@ -145,7 +156,7 @@ jobs:
           SEAL_DATA_KEY: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
           DOCKER_LABELS_JSON: ''
         run: |
-          bash .github/scripts/summarize-step.sh "Nix eval (deprecation warnings)" \
+          summarize-step.sh "Nix eval (deprecation warnings)" \
             nix eval --impure .#dockerImage.drvPath --option abort-on-warn true
 
       - name: Build OCI image with Nix
@@ -176,7 +187,7 @@ jobs:
         id: vuln
         continue-on-error: true
         run: |
-          bash .github/scripts/summarize-step.sh "Grype vulnerability scan" \
+          summarize-step.sh "Grype vulnerability scan" \
             "${{ steps.grype-install.outputs.cmd }}" \
             d3strukt0r/portfolio:latest \
             --fail-on high \
@@ -187,7 +198,7 @@ jobs:
         id: secret
         continue-on-error: true
         run: |
-          bash .github/scripts/summarize-step.sh "Trivy secret scan" \
+          summarize-step.sh "Trivy secret scan" \
             trivy image \
             --scanners secret \
             --exit-code 1 \
@@ -197,7 +208,7 @@ jobs:
         id: misconfig
         continue-on-error: true
         run: |
-          bash .github/scripts/summarize-step.sh "Trivy misconfiguration scan" \
+          summarize-step.sh "Trivy misconfiguration scan" \
             trivy image \
             --scanners misconfig \
             --exit-code 1 \
@@ -207,7 +218,7 @@ jobs:
         id: compliance
         continue-on-error: true
         run: |
-          bash .github/scripts/summarize-step.sh "Trivy CIS Docker compliance" \
+          summarize-step.sh "Trivy CIS Docker compliance" \
             trivy image \
             --compliance docker-cis-1.6.0 \
             --report summary \

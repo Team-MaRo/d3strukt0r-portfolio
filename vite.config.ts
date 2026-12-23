@@ -5,18 +5,17 @@ import {reactRouter} from '@react-router/dev/vite';
 import tailwindcss from '@tailwindcss/vite';
 import svgr from 'vite-plugin-svgr';
 import {defineConfig} from 'vitest/config';
-import {postPath} from './app/lib/site-url';
-import {atom} from './app/vite/plugins/atom';
-import {copyrightFromLicense} from './app/vite/plugins/copyright-from-license';
-import {faviconRasters} from './app/vite/plugins/favicon-rasters';
-import {mdFrontmatter} from './app/vite/plugins/md-frontmatter';
-import {loadPosts} from './app/vite/plugins/posts';
-import {robots} from './app/vite/plugins/robots';
-import {seal} from './app/vite/plugins/seal';
-import {sitemap} from './app/vite/plugins/sitemap';
-import {spaFallback} from './app/vite/plugins/spa-fallback';
-import {webManifest} from './app/vite/plugins/web-manifest';
-import {yaml} from './app/vite/plugins/yaml';
+import {postPath} from './app/lib/site-url.ts';
+import {atom} from './app/vite/plugins/atom.ts';
+import {copyrightFromLicense} from './app/vite/plugins/copyright-from-license.ts';
+import {faviconRasters} from './app/vite/plugins/favicon-rasters.ts';
+import {mdFrontmatter} from './app/vite/plugins/md-frontmatter.ts';
+import {loadPosts} from './app/vite/plugins/posts.ts';
+import {robots} from './app/vite/plugins/robots.ts';
+import {seal} from './app/vite/plugins/seal.ts';
+import {sitemap} from './app/vite/plugins/sitemap.ts';
+import {webManifest} from './app/vite/plugins/web-manifest.ts';
+import {yaml} from './app/vite/plugins/yaml.ts';
 
 const WEB_MANIFEST_ICONS = [
   {size: 192, out: 'web-app-manifest-192x192.png', purpose: 'maskable'},
@@ -69,7 +68,7 @@ export default defineConfig({
     // the test environment, same as reactRouter()).
     ...(isCloudflare && !isVitest
       ? [
-          cloudflare({viteEnvironment: {name: 'ssr'}}),
+          cloudflare(),
         ]
       : []),
     seal({
@@ -128,12 +127,9 @@ export default defineConfig({
           atom({siteUrl: SITE_URL, posts: blogPosts, author: {name: 'Manuele', email: 'gh-contact@d3st.dev'}}),
         ]
       : []),
-    // Reads build/client from the resolved Vite config (no outDir passed).
-    // react-router writes build/client/index.html during the SSR build pass,
-    // after the client env's closeBundle; running on both envs lets the copy
-    // succeed on the SSR pass.
-    spaFallback(),
   ],
+  // Worker source maps land in the Build Output, which `cf deploy` uploads.
+  ...(isCloudflare ? {environments: {ssr: {build: {sourcemap: true}}}} : {}),
   resolve: {
     tsconfigPaths: true,
     alias: {

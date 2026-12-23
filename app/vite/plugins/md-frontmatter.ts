@@ -7,8 +7,8 @@ import {load} from 'js-yaml';
 import {marked} from 'marked';
 import markedFootnote from 'marked-footnote';
 import {createHighlighter} from 'shiki';
-import {isNonEmpty} from '../../lib/guards';
-import {matter} from './frontmatter';
+import {isNonEmpty} from '../../lib/guards.ts';
+import {matter} from './frontmatter.ts';
 
 const SHIKI_LANGS = [
   'ts', 'tsx', 'js', 'jsx', 'json', 'yaml', 'md', 'markdown',
