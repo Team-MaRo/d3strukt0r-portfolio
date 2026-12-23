@@ -50,7 +50,7 @@
               inherit (finalAttrs) pname version src;
               pnpm = pkgs.pnpm_12;
               fetcherVersion = 5;
-              hash = "sha256-N+MmA/3aBDaoctB5KuAQN3m93iSwdPM/8cergbimnvM=";
+              hash = "sha256-dl40dXSfk29jBPycxlHxqEkcpwBxNknUCDBbhjiL/8U=";
             };
 
             SEAL_DATA_KEY = builtins.getEnv "SEAL_DATA_KEY";
