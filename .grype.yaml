@@ -49,3 +49,33 @@ ignore:
   - vulnerability: CVE-2026-143942
   - vulnerability: CVE-2026-143943
   - vulnerability: CVE-2026-143948
+
+  # CVE-2026-111483 / 111484 / 111878 / 111950 / 111951 / 111952 / 111953 /
+  # 111954 / 115528 / 115529 / 124332 / 124334 / 124335 / 125700 / 125701
+  # (High) — curl 8.23.0 issues, all fixed in 8.24.0. Reported by Grype because
+  # nixos-26.11 has not yet picked up the 8.24.0 release (NixOS/nixpkgs#601357,
+  # merged into staging-26.11); the runtime closure still ships 8.23.0.
+  #
+  # Why ignored:
+  #   - Only the image's health check runs curl, with a fixed command against
+  #     the app itself (http://localhost:3000/). It never contacts another
+  #     server and takes no input.
+  #   - The fix arrives through the weekly Dependabot nix flake update.
+  #
+  # Remove these entries when nixos-26.11 ships curl 8.24.0+. Check via:
+  #   nix eval --raw github:NixOS/nixpkgs/nixos-26.11#curl.version
+  - vulnerability: CVE-2026-111483
+  - vulnerability: CVE-2026-111484
+  - vulnerability: CVE-2026-111878
+  - vulnerability: CVE-2026-111950
+  - vulnerability: CVE-2026-111951
+  - vulnerability: CVE-2026-111952
+  - vulnerability: CVE-2026-111953
+  - vulnerability: CVE-2026-111954
+  - vulnerability: CVE-2026-115528
+  - vulnerability: CVE-2026-115529
+  - vulnerability: CVE-2026-124332
+  - vulnerability: CVE-2026-124334
+  - vulnerability: CVE-2026-124335
+  - vulnerability: CVE-2026-125700
+  - vulnerability: CVE-2026-125701
